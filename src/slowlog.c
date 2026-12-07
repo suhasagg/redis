@@ -118,8 +118,10 @@ int slowlogPushEntryIfNeeded(client *c, robj **argv, int argc, long long duratio
                         slowlogCreateEntry(c,argv,argc,duration,cpu_duration));
 
         /* Remove old entries if needed. */
-        while (listLength(server.slowlog) > server.slowlog_max_len)
+        while (listLength(server.slowlog) > server.slowlog_max_len) {
             listDelNode(server.slowlog,listLast(server.slowlog));
+            server.stat_slowlog_entries_evicted++;
+        }
         return 1;
     }
     return 0;
@@ -272,6 +274,7 @@ void offCpuCheckEventLoopCycle(ustime_t excluded_us) {
 
 /* Remove all the entries from the current slow log. */
 void slowlogReset(void) {
+    server.stat_slowlog_entries_reset += listLength(server.slowlog);
     while (listLength(server.slowlog) > 0)
         listDelNode(server.slowlog,listLast(server.slowlog));
 }

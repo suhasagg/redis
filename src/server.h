@@ -2338,6 +2338,8 @@ struct redisServer {
     unsigned long slowlog_max_string_len; /* SLOWLOG max string length of a command's argument logged */
     int slowlog_max_argc;           /* SLOWLOG max argument count per command logged */
     long long stat_slowlog_count;          /* Total slowlog entries ever pushed */
+    long long stat_slowlog_entries_evicted; /* Entries removed by slowlog-max-len. */
+    long long stat_slowlog_entries_reset;   /* Entries removed by SLOWLOG RESET. */
     long long stat_slowlog_time_us_sum;    /* Sum of all slowlog entry durations (usec) */
     long long stat_slowlog_time_us_max;    /* Max slowlog entry duration (usec) */
     long long stat_slow_command_off_cpu_events; /* Slowlog entries reported as off-CPU */
