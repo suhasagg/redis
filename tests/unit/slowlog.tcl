@@ -409,6 +409,53 @@ start_server {tags {"slowlog"} overrides {slowlog-log-slower-than 1000000}} {
         assert_equal 0 [getInfoProperty $info eventloop_off_cpu_events]
     } {} {needs:debug}
 
+    test {SLOWLOG - INFO STATS distinguishes evictions and explicit resets} {
+        r config set slowlog-log-slower-than 100000
+        r config set slowlog-max-len 2
+        r slowlog reset
+        r config resetstat
+
+        r debug sleep 0.2
+        r debug sleep 0.2
+        assert_equal 2 [r slowlog len]
+        set info [r info stats]
+        assert_equal 2 [getInfoProperty $info slowlog_commands_count]
+        assert_equal 0 [getInfoProperty $info slowlog_entries_evicted]
+        assert_equal 0 [getInfoProperty $info slowlog_entries_reset]
+
+        r debug sleep 0.2
+        set info [r info stats]
+        assert_equal 3 [getInfoProperty $info slowlog_commands_count]
+        assert_equal 1 [getInfoProperty $info slowlog_entries_evicted]
+
+        r config set slowlog-max-len 1
+        r debug sleep 0.2
+        set info [r info stats]
+        assert_equal 3 [getInfoProperty $info slowlog_entries_evicted]
+        assert_equal 1 [r slowlog len]
+
+        r slowlog reset
+        r slowlog reset
+        set info [r info stats]
+        assert_equal 1 [getInfoProperty $info slowlog_entries_reset]
+        assert_equal 3 [getInfoProperty $info slowlog_entries_evicted]
+        assert_equal 4 [getInfoProperty $info slowlog_commands_count]
+
+        r config set slowlog-log-slower-than -1
+        r debug sleep 0.2
+        set info [r info stats]
+        assert_equal 4 [getInfoProperty $info slowlog_commands_count]
+        assert_equal 3 [getInfoProperty $info slowlog_entries_evicted]
+
+        r config resetstat
+        set info [r info stats]
+        assert_equal 0 [getInfoProperty $info slowlog_commands_count]
+        assert_equal 0 [getInfoProperty $info slowlog_entries_evicted]
+        assert_equal 0 [getInfoProperty $info slowlog_entries_reset]
+        r config set slowlog-max-len 100
+        r config set slowlog-log-slower-than 100000
+    } {} {needs:debug}
+
     test {SLOWLOG - INFO COMMANDSTATS shows slowlog metrics for slow commands} {
         r config set slowlog-log-slower-than 100000
         r config resetstat
