@@ -3053,6 +3053,8 @@ void resetServerStats(void) {
     memset(server.duration_stats, 0, sizeof(durationStats) * EL_DURATION_TYPE_NUM);
     server.el_cmd_cnt_max = 0;
     server.stat_slowlog_count = 0;
+    server.stat_slowlog_entries_evicted = 0;
+    server.stat_slowlog_entries_reset = 0;
     server.stat_slowlog_time_us_sum = 0;
     server.stat_slowlog_time_us_max = 0;
     server.stat_slow_command_off_cpu_events = 0;
@@ -7213,6 +7215,8 @@ sds genRedisInfoString(dict *section_dict, int all_sections, int everything) {
             "avg_pipeline_length_cnt:%lld\r\n", stat_avg_pipeline_length_cnt,
             "avg_pipeline_length:%.2f\r\n", stat_avg_pipeline_length_cnt ? (double)stat_avg_pipeline_length_sum / stat_avg_pipeline_length_cnt : 0,
             "slowlog_commands_count:%lld\r\n", server.stat_slowlog_count,
+            "slowlog_entries_evicted:%lld\r\n", server.stat_slowlog_entries_evicted,
+            "slowlog_entries_reset:%lld\r\n", server.stat_slowlog_entries_reset,
             "slowlog_commands_time_ms_max:%.2f\r\n", (double)server.stat_slowlog_time_us_max / 1000,
             "slowlog_commands_time_ms_sum:%.2f\r\n", (double)server.stat_slowlog_time_us_sum / 1000,
             "slow_command_off_cpu_events:%lld\r\n", server.stat_slow_command_off_cpu_events,
